@@ -37,7 +37,7 @@ function tampil() {
   const tabel = (h, rows) => '<tr>' + h.map(c => `<th>${c}</th>`).join('') + '</tr>' + (rows.map(r => '<tr>' + h.map((_, i) => `<td class="${r[i] === 'ALFA' ? 'ALFA' : ''}">${esc(r[i])}</td>`).join('') + '</tr>').join('') || `<tr><td colspan="${h.length}">Belum ada data</td></tr>`);
   $('tRekap').innerHTML = tabel(H2, rekap); $('tDetail').innerHTML = tabel(H1, detail);
   $('tBaru').innerHTML = tabel(H1, data.rows.slice(0, 8));
-  $('tAnggota').innerHTML = '<tr><th>Nama</th><th>Peran</th><th>Pelatih</th><th>Wajah terdaftar</th><th>Status</th><th></th></tr>' + data.anggota.map(x => `<tr><td>${esc(x.nama)}</td><td>${esc(x.peran)}</td><td>${esc(x.pelatih)}</td><td>${esc(x.tgl || 'Belum')}</td><td>${x.aktif ? 'Aktif' : 'Nonaktif'}</td><td><button data-id="${esc(x.id)}">${x.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>`).join('');
+  $('tAnggota').innerHTML = '<tr><th>Nama</th><th>Peran</th><th>Wajah terdaftar</th><th>Status</th><th></th></tr>' + data.anggota.map(x => `<tr><td>${esc(x.nama)}</td><td>${esc(x.peran)}</td><td>${esc(x.tgl || 'Belum')}</td><td>${x.aktif ? 'Aktif' : 'Nonaktif'}</td><td><button data-id="${esc(x.id)}">${x.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>`).join('');
   const n = s => detail.filter(r => r[5] === s).length;
   $('angka').innerHTML = [['Atlet terdaftar', data.atlet], ['Pelatih terdaftar', data.pelatih], ['Hadir', n('HADIR')], ['Alfa', n('ALFA')]].map(([l, v]) => `<div class="card"><div class="angka">${v}</div>${l}</div>`).join('');
 }
