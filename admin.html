@@ -1,0 +1,65 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Dashboard Admin Absensi</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Dashboard admin</h1></header>
+<main id="login" class="sempit"><div class="card stack"><input id="user" placeholder="Username"><input id="pass" type="password" placeholder="Password"><button id="masuk">Masuk</button><p id="err" class="ALFA"></p></div></main>
+<main id="dash" hidden>
+ <div class="card"><h2 id="status"></h2><div class="grid"><button id="mulai">Mulai sesi</button><button id="akhiri" class="merah">Akhiri sesi</button></div></div>
+ <div class="grid" id="angka"></div>
+ <div class="card"><div class="grid"><input type="date" id="dari" aria-label="Dari tanggal"><input type="date" id="sampai" aria-label="Sampai tanggal"><select id="fPeran"><option value="">Semua peran</option><option>atlet</option><option>pelatih</option></select><input id="cari" placeholder="Cari nama"><button id="unduh">Download Excel</button></div></div>
+ <div class="card"><h2>Rekap per orang</h2><div class="scroll"><table id="tRekap"></table></div></div>
+ <div class="card"><h2>Rincian kehadiran</h2><div class="scroll"><table id="tDetail"></table></div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="config.js"></script>
+<script>
+let auth, data, detail = [], rekap = [];
+const H1 = ['Tanggal','Jam','Nama','Peran','Pelatih','Status'], H2 = ['Nama','Peran','Hadir','Alfa','Persentase'];
+
+async function muat() {
+  data = await api('rekap', auth);
+  $('status').textContent = data.aktif ? 'Sesi sedang berjalan' : 'Tidak ada sesi berjalan';
+  $('mulai').disabled = data.aktif; $('akhiri').disabled = !data.aktif;
+  tampil();
+}
+function tampil() {
+  const a = $('dari').value, b = $('sampai').value, p = $('fPeran').value, q = $('cari').value.toLowerCase();
+  detail = data.rows.filter(r => (!a || r[0] >= a) && (!b || r[0] <= b) && (!p || r[3] === p) && r[2].toLowerCase().includes(q));
+  const m = {};
+  detail.forEach(r => { const x = m[r[6]] ||= [r[2], r[3], 0, 0]; x[r[5] === 'HADIR' ? 2 : 3]++; });
+  rekap = Object.values(m).map(x => [...x, Math.round(x[2] / (x[2] + x[3]) * 100) + '%']).sort((x, y) => x[0].localeCompare(y[0]));
+  const tabel = (h, rows) => '<tr>' + h.map(c => `<th>${c}</th>`).join('') + '</tr>' + (rows.map(r => '<tr>' + h.map((_, i) => `<td class="${r[i] === 'ALFA' ? 'ALFA' : ''}">${esc(r[i])}</td>`).join('') + '</tr>').join('') || `<tr><td colspan="${h.length}">Belum ada data</td></tr>`);
+  $('tRekap').innerHTML = tabel(H2, rekap); $('tDetail').innerHTML = tabel(H1, detail);
+  const n = s => detail.filter(r => r[5] === s).length;
+  $('angka').innerHTML = [['Atlet terdaftar', data.atlet], ['Pelatih terdaftar', data.pelatih], ['Hadir', n('HADIR')], ['Alfa', n('ALFA')]].map(([l, v]) => `<div class="card"><div class="angka">${v}</div>${l}</div>`).join('');
+}
+async function jalankan(fn) { try { await fn(); } catch (e) { alert(e.message); } }
+$('masuk').onclick = async () => {
+  auth = { user: $('user').value, pass: $('pass').value }; $('err').textContent = 'Memuat…';
+  try { await muat(); $('login').hidden = true; $('dash').hidden = false; } catch (e) { $('err').textContent = e.message; }
+};
+$('mulai').onclick = () => jalankan(async () => { $('mulai').disabled = true; await api('mulai', auth); await muat(); });
+$('akhiri').onclick = () => confirm('Akhiri sesi? Atlet yang belum absen akan tercatat ALFA.') && jalankan(async () => { $('akhiri').disabled = true; await api('akhiri', auth); await muat(); });
+['dari','sampai','fPeran','cari'].forEach(i => $(i).oninput = () => data && tampil());
+$('unduh').onclick = () => jalankan(async () => {
+  const wb = new ExcelJS.Workbook();
+  const periode = `Periode: ${$('dari').value || 'awal'} s/d ${$('sampai').value || 'sekarang'}`;
+  for (const [nama, head, rows] of [['Rekap', H2, rekap], ['Rincian', H1, detail]]) {
+    const ws = wb.addWorksheet(nama, { views: [{ state: 'frozen', ySplit: 4 }], pageSetup: { paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    ws.addRow(['LAPORAN ABSENSI ABDI ACADEMY']).font = { bold: true, size: 16 };
+    ws.addRow([periode]); ws.addRow([]);
+    ws.addRow(['No', ...head]);
+    rows.forEach((r, i) => ws.addRow([i + 1, ...head.map((_, k) => r[k])]));
+    ws.eachRow((row, n) => n >= 4 && row.eachCell(c => {
+      c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+      if (n === 4) { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4AA8' } }; }
+      else if (c.value === 'ALFA') c.font = { bold: true, color: { argb: 'FFB5432F' } };
+    }));
+    ws.columns.forEach((c, i) => c.width = i === 0 ? 6 : head[i - 1] === 'Nama' || head[i - 1] === 'Pelatih' ? 32 : 14);
+    [1, 2].forEach(n => ws.mergeCells(n, 1, n, head.length + 1));
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
+  a.download = 'Laporan-Absensi.xlsx'; a.click();
+});
+setInterval(() => auth && !$('dash').hidden && muat().catch(() => {}), 30000);
+</script></body></html>

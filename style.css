@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap');
+:root{color-scheme:light dark;--bg:#eef1f6;--card:#fff;--ink:#14213d;--blue:#1d4aa8;--red:#b5432f;--line:#cfd6e4}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1628;--card:#17223a;--ink:#eef1f6;--line:#31405f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,sans-serif}
+header{background:var(--red);color:#fff;padding:14px 20px;border-bottom:8px double #fff}
+h1,h2{font-family:'Barlow Condensed',sans-serif;margin:0 0 8px}header h1{margin:0;font-size:2rem}
+main{padding:20px;display:grid;gap:16px}.sempit{max-width:520px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+button,input,select{font:inherit;padding:12px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+button{background:var(--blue);color:#fff;border:0;font-weight:600;cursor:pointer}button.merah{background:var(--red)}button:disabled{opacity:.5}
+.besar{font:700 2.4rem 'Barlow Condensed',sans-serif;padding:36px}
+.kamera{position:relative}video{width:100%;border-radius:10px;transform:scaleX(-1);background:#000;display:block}
+#hitung{position:absolute;inset:0;display:grid;place-items:center;font:700 7rem 'Barlow Condensed';color:#fff;text-shadow:0 2px 12px #000}
+.stack{display:grid;gap:10px;margin-top:10px}
+dialog{border:0;border-radius:12px;background:var(--card);color:var(--ink);width:min(92vw,380px)}dialog::backdrop{background:#000a}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.angka{font:700 2.6rem 'Barlow Condensed'}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--blue);color:#fff}
+.ALFA{color:var(--red);font-weight:600}

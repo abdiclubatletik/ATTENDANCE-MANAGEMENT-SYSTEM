@@ -1,0 +1,94 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absensi Atletik</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Absensi Abdi Academy</h1></header>
+<main class="sempit">
+ <div id="home" class="stack"><button class="besar" onclick="buka('atlet')">Atlet</button><button class="besar merah" onclick="buka('pelatih')">Pelatih</button></div>
+ <section id="scan" class="card" hidden>
+  <h2 id="judul"></h2>
+  <div class="kamera"><video id="video" autoplay muted playsinline></video><div id="hitung"></div></div>
+  <p id="pesan" role="status"></p>
+  <div class="stack">
+   <button id="bDaftar" hidden>Daftarkan wajah Anda</button>
+   <div id="fNama" class="stack" hidden><input id="nama" placeholder="Nama lengkap" maxlength="60"><button id="bSimpan">Konfirmasi</button></div>
+   <div id="fPelatih" class="stack" hidden><select id="pelatih"></select></div>
+   <button id="bUlang" hidden>Coba lagi</button>
+   <button class="merah" onclick="location.reload()">Kembali</button>
+  </div>
+ </section>
+</main>
+<dialog id="dlg"><h2>Konfirmasi kehadiran</h2><p id="tanya"></p><div class="stack"><button id="ya">Ya, saya hadir</button><button class="merah" id="tidak">Batal</button></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script src="config.js"></script>
+<script>
+let peran, desc, orang, siap;
+const jeda = ms => new Promise(r => setTimeout(r, ms));
+const pesan = t => $('pesan').textContent = t;
+const sembunyi = () => ['bDaftar','fNama','fPelatih','bUlang'].forEach(i => $(i).hidden = true);
+
+async function muat() {
+  const M = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model';
+  await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M), faceapi.nets.faceLandmark68Net.loadFromUri(M), faceapi.nets.faceRecognitionNet.loadFromUri(M)]);
+}
+async function kamera() {
+  if (!$('video').srcObject) $('video').srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+  await $('video').play();
+}
+// Hitung mundur 3-1, lalu ambil foto hanya jika tepat satu wajah jelas
+async function potret() {
+  pesan('Menyiapkan kamera…');
+  await (siap ||= muat()); await kamera();
+  for (let n = 0; n < 5; n++) {
+    pesan('Lihat ke kamera');
+    for (let i = 3; i; i--) { $('hitung').textContent = i; await jeda(1000); }
+    $('hitung').textContent = '';
+    const f = await faceapi.detectAllFaces($('video'), new faceapi.TinyFaceDetectorOptions({ inputSize: 416 })).withFaceLandmarks().withFaceDescriptors();
+    if (f.length === 1 && f[0].detection.score > .7 && f[0].detection.box.width > $('video').videoWidth * .22) return Array.from(f[0].descriptor);
+    pesan(f.length > 1 ? 'Hanya boleh satu wajah' : 'Wajah belum fokus, dekatkan ke kamera');
+    await jeda(1200);
+  }
+  throw new Error('Wajah tidak terbaca. Cari tempat yang lebih terang.');
+}
+async function aman(fn) {
+  try { await fn(); } catch (e) { $('hitung').textContent = ''; pesan(e.message); $('bUlang').hidden = false; }
+}
+function buka(p) {
+  peran = p; $('home').hidden = true; $('scan').hidden = false;
+  $('judul').textContent = 'Absen ' + p; aman(kenali);
+}
+async function kenali() {
+  sembunyi(); desc = await potret(); pesan('Mencocokkan wajah…');
+  const r = await api('kenali', { peran, desc });
+  if (!r.found) { pesan('Wajah belum dikenali.'); $('bDaftar').hidden = false; $('bUlang').hidden = false; return; }
+  orang = r;
+  if (!r.sesi) return pesan(`Halo, ${r.nama}. Sesi belum dibuka oleh admin.`);
+  if (r.sudah) return pesan(`${r.nama}, kehadiran Anda sudah tercatat.`);
+  pesan('Halo, ' + r.nama);
+  if (peran === 'pelatih') return konfirmasi('');
+  $('pelatih').innerHTML = '<option value="">Pilih nama pelatih</option>' + r.pelatih.map(c => `<option value="${esc(c.id)}">${esc(c.nama)}</option>`).join('');
+  $('fPelatih').hidden = false; $('bUlang').hidden = false;
+}
+function konfirmasi(pelatihId, namaPelatih) {
+  $('tanya').textContent = orang.nama + (namaPelatih ? ', pelatih: ' + namaPelatih : '');
+  $('dlg').showModal();
+  $('tidak').onclick = () => { $('dlg').close(); $('pelatih').value = ''; $('bUlang').hidden = false; };
+  $('ya').onclick = () => { $('dlg').close(); sembunyi(); aman(async () => {
+    await api('absen', { peran, desc, pelatihId });
+    pesan(`✅ Kehadiran ${orang.nama} telah tercatat.`);
+  }); };
+}
+$('pelatih').onchange = e => e.target.value && konfirmasi(e.target.value, e.target.selectedOptions[0].text);
+$('bDaftar').onclick = () => aman(async () => {
+  sembunyi(); $('judul').textContent = 'Daftar wajah ' + peran;
+  desc = await potret(); $('video').pause();
+  pesan('Wajah telah berhasil terdaftar. Isi nama lengkap lalu konfirmasi.'); $('fNama').hidden = false;
+});
+$('bSimpan').onclick = async () => {
+  const nama = $('nama').value.trim();
+  if (nama.length < 3) return pesan('Isi nama lengkap dulu.');
+  $('bSimpan').disabled = true;
+  try { await api('daftar', { peran, nama, desc }); $('nama').value = ''; $('judul').textContent = 'Absen ' + peran; await aman(kenali); }
+  catch (e) { pesan(e.message); }
+  $('bSimpan').disabled = false;
+};
+$('bUlang').onclick = () => { $('judul').textContent = 'Absen ' + peran; aman(kenali); };
+</script></body></html>
