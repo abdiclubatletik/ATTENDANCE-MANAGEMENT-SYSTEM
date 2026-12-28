@@ -1,0 +1,9 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Absen Pelatih</title><link rel="stylesheet" href="style.css"></head><body>
+<header><img src="logo.png" alt="" height="44" onerror="this.remove()"><h1>Absen Pelatih</h1><a class="ikon" href="index.html">Kembali</a></header>
+<main class="sempit card stack"><div class="kamera"><video id="video" autoplay muted playsinline></video><div id="hitung"></div></div><p id="pesan" role="status">Menyiapkan kamera…</p>
+<button id="foto" disabled>Ambil foto</button>
+<select id="pelatih" hidden></select>
+<button id="hadir" hidden>Konfirmasi kehadiran</button>
+<a id="reg" class="tombol" href="registrasi.html" hidden>Registrasi Wajah</a></main>
+<dialog id="dlg"><p class="cek" id="isi"></p><button onclick="location.href='index.html'">Selesai</button></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script><script src="config.js"></script><script src="app.js"></script><script>const peran="pelatih";</script><script src="absen.js"></script></body></html>

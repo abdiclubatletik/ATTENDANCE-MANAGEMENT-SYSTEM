@@ -1,0 +1,43 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registrasi Wajah</title><link rel="stylesheet" href="style.css"></head><body>
+<header><img src="logo.png" alt="" height="44" onerror="this.remove()"><h1>Registrasi Wajah</h1><a class="ikon" href="index.html">Kembali</a></header>
+<main class="sempit card stack"><div class="kamera"><video id="video" autoplay muted playsinline></video><div id="hitung"></div></div><p id="pesan" role="status">Menyiapkan kamera…</p>
+<p class="cek" id="okFoto" hidden>Foto wajah tersimpan</p>
+<select id="peran"><option value="">Pilih peran</option><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
+<input id="nama" placeholder="Nama lengkap" maxlength="60" hidden>
+<select id="pelatih" hidden></select>
+<p class="cek" id="okNama" hidden></p>
+<button id="kirim" disabled>Registrasi</button><button id="ulang" hidden>Foto ulang</button></main>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script><script src="config.js"></script><script src="app.js"></script><script>
+let desc, daftar = [];
+const val = () => {
+  const r = $('peran').value, n = r === 'atlet' ? $('nama').value.trim() : r && $('pelatih').value ? $('pelatih').selectedOptions[0].text : '';
+  const ok = n.length >= 3 && $('pelatih').value;
+  $('okNama').hidden = n.length < 3; $('okNama').textContent = 'Nama: ' + n;
+  $('kirim').disabled = !(desc && ok);
+};
+$('peran').onchange = () => {
+  const r = $('peran').value, list = daftar.filter(c => r === 'atlet' || !c.terdaftar);
+  $('nama').hidden = r !== 'atlet'; $('pelatih').hidden = !r;
+  isiPelatih(list, r === 'atlet' ? 'Pilih pelatih Anda' : 'Pilih nama Anda'); val();
+};
+$('nama').oninput = $('pelatih').onchange = val;
+async function potretOtomatis() {
+  desc = null; $('okFoto').hidden = $('ulang').hidden = true; val();
+  try {
+    await nyala();
+    for (let i = 3; i; i--) { $('hitung').textContent = i; await new Promise(r => setTimeout(r, 1000)); }
+    $('hitung').textContent = '';
+    desc = await deteksi(); $('video').pause(); $('okFoto').hidden = false; pesan('Wajah telah berhasil terdaftar di layar ini. Lengkapi data di bawah.');
+  } catch (e) { pesan(e.message); }
+  $('ulang').hidden = false; val();
+}
+$('ulang').onclick = potretOtomatis;
+$('kirim').onclick = async () => {
+  $('kirim').disabled = true;
+  const peran = $('peran').value;
+  try { await api('daftar', { peran, desc, nama: $('nama').value, pelatihId: $('pelatih').value }); location.href = peran + '.html'; }
+  catch (e) { pesan(e.message); val(); }
+};
+api('pelatih').then(r => daftar = r.list).catch(e => pesan(e.message));
+potretOtomatis();
+</script></body></html>
