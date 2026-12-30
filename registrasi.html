@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registrasi Wajah</title><link rel="stylesheet" href="style.css?v=10"></head><body>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registrasi Wajah</title><link rel="stylesheet" href="style.css?v=13"></head><body>
 <div class="split hal"><div class="hero"><div class="merek"><img src="logo.png" alt="Abdi Club Atletik"></div><div><h1>Registrasi Wajah</h1><ol><li>Ambil foto wajah</li><li>Isi nama lengkap</li><li>Simpan data</li></ol></div></div>
 <div class="isi"><a class="ikon" href="index.html">&#8592; Kembali</a>
 <div class="kamera"><video id="video" autoplay muted playsinline></video></div><p id="pesan" role="status">Menyiapkan kamera…</p>
@@ -6,10 +6,11 @@
 <p class="cek" id="okFoto" hidden>Wajah berhasil terdaftar</p>
 <select id="peran"><option value="">Pilih peran</option><option value="atlet">Atlet</option><option value="pelatih">Pelatih</option></select>
 <input id="nama" placeholder="Nama lengkap" maxlength="60">
+<select id="pelatih" hidden></select>
 <p class="cek" id="okNama" hidden>Nama berhasil terdaftar</p>
 <button id="kirim" disabled>Simpan</button></div></div>
 <dialog id="dlg"><p class="cek">Data Anda berhasil disimpan</p><button id="lanjut">Lanjutkan</button></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script><script src="config.js"></script><script src="app.js?v=10"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script><script src="config.js"></script><script src="app.js?v=13"></script>
 <script>
 let desc;
 const asal = new URLSearchParams(location.search).get('peran');
@@ -18,7 +19,17 @@ const cekIsi = () => {
   const ok = $('nama').value.trim().length >= 3;
   $('okNama').hidden = !ok; $('kirim').disabled = !(ok && desc && $('peran').value);
 };
-$('nama').oninput = $('peran').onchange = cekIsi;
+let daftar = [];
+const gantiPeran = () => {
+  const p = $('peran').value === 'pelatih';
+  $('nama').hidden = p; $('pelatih').hidden = !p; $('nama').value = '';
+  isiPelatih(daftar.filter(c => !c.terdaftar), 'Pilih nama pelatih'); cekIsi();
+};
+$('nama').oninput = cekIsi;
+$('peran').onchange = gantiPeran;
+$('pelatih').onchange = () => { $('nama').value = $('pelatih').value ? $('pelatih').selectedOptions[0].text : ''; cekIsi(); };
+gantiPeran();
+api('pelatih').then(r => { daftar = r.list; gantiPeran(); }).catch(e => pesan(e.message));
 nyala().then(() => $('foto').disabled = false).catch(e => pesan(e.message));
 $('foto').onclick = async () => {
   if (desc) { desc = null; $('okFoto').hidden = true; $('foto').textContent = 'Ambil foto'; await $('video').play(); pesan('Lihat ke kamera'); return cekIsi(); }
