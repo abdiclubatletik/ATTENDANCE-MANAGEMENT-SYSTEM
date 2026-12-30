@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Dashboard Admin Absensi</title><link rel="stylesheet" href="style.css?v=16"></head><body>
+<title>Dashboard Admin Absensi</title><link rel="stylesheet" href="style.css?v=17"></head><body>
 <div id="login" class="split"><div class="hero"><div class="merek"><img src="logo.png" alt="Abdi Club Atletik"></div><div><h1>Pantau kehadiran hari ini dari satu layar.</h1><p>Buka dan tutup sesi, lihat siapa yang sudah absen, dan kelola data atlet serta pelatih.</p></div><small>Absensi wajah</small></div>
 <div class="isi"><h2>Masuk ke dashboard admin</h2><p>Gunakan username dan password admin.</p>
 <label for="user">Username</label><input id="user"><label for="pass">Password</label><input id="pass" type="password">
@@ -15,11 +15,11 @@
  <div class="card"><h2>Rekap per orang</h2><div class="scroll"><table id="tRekap"></table></div></div>
  <div class="card"><h2>Rincian kehadiran</h2><div class="scroll"><table id="tDetail"></table></div></div>
 </section>
-<section data-s="anggota" hidden><div class="card grid"><input id="qa" placeholder="Cari nama"><select id="qp" hidden><option>atlet</option><option>pelatih</option></select><select id="qs"><option value="">Semua status</option><option>Aktif</option><option>Nonaktif</option></select></div><div class="card"><h2>Data registrasi wajah</h2><div class="scroll"><table id="tAnggota"></table></div></div></section>
+<section data-s="anggota" hidden><div class="card stack" id="kartuTambah" hidden><h2>Tambah pelatih</h2><input id="baru" placeholder="Nama lengkap pelatih" maxlength="60"><button id="tambah">Tambah pelatih</button></div><div class="card grid"><input id="qa" placeholder="Cari nama"><select id="qp" hidden><option>atlet</option><option>pelatih</option></select><select id="qs"><option value="">Semua status</option><option>Aktif</option><option>Nonaktif</option></select></div><div class="card"><h2>Data registrasi wajah</h2><div class="scroll"><table id="tAnggota"></table></div></div></section>
 <section data-s="akun" hidden><div class="card stack"><h2>Ganti password</h2><input type="password" id="lamaP" placeholder="Password lama"><input type="password" id="baruP" placeholder="Password baru (min. 8 karakter)"><input type="password" id="ulangP" placeholder="Ulangi password baru"><button id="ganti">Simpan password baru</button></div></section>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="config.js"></script><script src="app.js?v=16"></script>
+<script src="config.js"></script><script src="app.js?v=17"></script>
 <script>
 let auth, data, detail = [], rekap = [];
 const H1 = ['Tanggal','Jam','Nama','Status'], H2 = ['Nama','Hadir','Alfa','Persentase'];
@@ -59,8 +59,13 @@ document.querySelector('nav').onclick = e => {
   const d = e.target.dataset; if (!d.t) return;
   document.querySelectorAll('[data-s]').forEach(x => x.hidden = x.dataset.s !== d.t);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('aktif', b === e.target));
-  if (d.p) { $('qp').value = $('fPeran').value = d.p; $('unduh').textContent = 'Download Excel ' + (d.p === 'atlet' ? 'Atlet' : 'Pelatih'); data && tampil(); }
+  if (d.p) { $('kartuTambah').hidden = d.p !== 'pelatih'; $('qp').value = $('fPeran').value = d.p; $('unduh').textContent = 'Download Excel ' + (d.p === 'atlet' ? 'Atlet' : 'Pelatih'); data && tampil(); }
 };
+$('tambah').onclick = () => jalankan(async () => {
+  $('tambah').disabled = true;
+  try { await api('tambah', { ...auth, nama: $('baru').value }); $('baru').value = ''; await muat(); }
+  finally { $('tambah').disabled = false; }
+});
 $('segar').onclick = () => jalankan(muat);
 $('pass').onkeydown = e => { if (e.key === 'Enter') $('masuk').click(); };
 $('tAnggota').onclick = e => {
