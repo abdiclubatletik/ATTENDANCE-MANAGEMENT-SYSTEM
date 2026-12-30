@@ -63,3 +63,13 @@ td button{padding:5px 12px}.ALFA{color:#ff6b5e;font-weight:600}
 .hal .isi p.cek{color:#4ade80}.hal #pesan{font-size:1.05rem;color:#fff}.hal #pesan.cek{color:#4ade80}
 .hal button,.hal .tombol{padding:14px;font-size:1.05rem}
 @media(max-width:800px){.split.hal{align-content:start}.hal .hero{flex-direction:row;justify-content:center;align-items:center;gap:14px;padding:12px}.hal .merek img{width:72px;height:72px}.hal .hero h1{margin:0;font-size:1.5rem}.hal ol{display:none}.hal .isi{padding:16px 0}}
+
+/* Beranda */
+main.depan{gap:0;padding:0}
+.depan .hero{justify-content:center;align-items:center;text-align:center;padding:clamp(20px,4vw,48px)}
+.depan .merek img{width:clamp(110px,16vw,200px);height:clamp(110px,16vw,200px)}
+.depan h1{margin:0;font-size:clamp(1.4rem,2.8vw,2.6rem);max-width:14ch;overflow-wrap:anywhere}
+.depan small{font-size:.8rem}
+.depan .isi{padding:24px 0}
+@media(max-width:800px){.split.depan{grid-template-rows:auto 1fr;align-content:start}.depan .hero{gap:10px}.depan .merek img{width:110px;height:110px}.depan .isi{align-self:start;padding:18px 0}}
+.aksi{display:flex;gap:8px}.aksi button{width:auto}
