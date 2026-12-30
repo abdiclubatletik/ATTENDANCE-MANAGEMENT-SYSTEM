@@ -1,10 +1,10 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Dashboard Admin Absensi</title><link rel="stylesheet" href="style.css?v=17"></head><body>
-<div id="login" class="split"><div class="hero"><div class="merek"><img src="Logo.png" alt="Abdi Club Atletik"></div><div><h1>Pantau kehadiran hari ini dari satu layar.</h1><p>Buka dan tutup sesi, lihat siapa yang sudah absen, dan kelola data atlet serta pelatih.</p></div><small>Absensi wajah</small></div>
+<div id="login" class="split"><div class="hero"><div class="merek"><img src="Logo-dashboard.png" alt="Abdi Club Atletik"></div><div><h1>Pantau kehadiran hari ini dari satu layar.</h1><p>Buka dan tutup sesi, lihat siapa yang sudah absen, dan kelola data atlet serta pelatih.</p></div><small>Absensi wajah</small></div>
 <div class="isi"><h2>Masuk ke dashboard admin</h2><p>Gunakan username dan password admin.</p>
 <label for="user">Username</label><input id="user"><label for="pass">Password</label><input id="pass" type="password">
 <button id="masuk">Masuk</button><p id="err" role="alert"></p></div></div>
-<div id="dash" hidden><aside><div class="merek"><img src="Logo.png" alt="Abdi Club Atletik"></div><nav><button data-t="hari" class="aktif">Dashboard</button><button data-t="anggota" data-p="atlet">Atlet</button><button data-t="anggota" data-p="pelatih">Pelatih</button><button data-t="rekapan" data-p="atlet">Laporan Atlet</button><button data-t="rekapan" data-p="pelatih">Laporan Pelatih</button><button data-t="akun">Pengaturan</button></nav><button id="keluar" onclick="location.reload()">Keluar</button></aside>
+<div id="dash" hidden><aside><div class="merek"><img src="Logo-dashboard.png" alt="Abdi Club Atletik"></div><nav><button data-t="hari" class="aktif">Dashboard</button><button data-t="anggota" data-p="atlet">Atlet</button><button data-t="anggota" data-p="pelatih">Pelatih</button><button data-t="rekapan" data-p="atlet">Laporan Atlet</button><button data-t="rekapan" data-p="pelatih">Laporan Pelatih</button><button data-t="akun">Pengaturan</button></nav><button id="keluar" onclick="location.reload()">Keluar</button></aside>
 <div class="konten">
 <section data-s="hari"><div class="banner"><button id="segar">Perbarui</button><div id="sapa"></div><b id="tgl"></b><div class="waktu" id="jam"></div><b id="jadwal"></b></div>
 <div class="grid" id="angka"></div>
