@@ -1,16 +1,17 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Dashboard Admin Absensi</title><link rel="stylesheet" href="style.css?v=12"></head><body>
+<title>Dashboard Admin Absensi</title><link rel="stylesheet" href="style.css?v=16"></head><body>
 <div id="login" class="split"><div class="hero"><div class="merek"><img src="logo.png" alt="Abdi Club Atletik"></div><div><h1>Pantau kehadiran hari ini dari satu layar.</h1><p>Buka dan tutup sesi, lihat siapa yang sudah absen, dan kelola data atlet serta pelatih.</p></div><small>Absensi wajah</small></div>
 <div class="isi"><h2>Masuk ke dashboard admin</h2><p>Gunakan username dan password admin.</p>
 <label for="user">Username</label><input id="user"><label for="pass">Password</label><input id="pass" type="password">
 <button id="masuk">Masuk</button><p id="err" role="alert"></p></div></div>
-<div id="dash" hidden><aside><div class="merek"><img src="logo.png" alt="Abdi Club Atletik"></div><nav><button data-t="hari" class="aktif">Dashboard</button><button data-t="anggota" data-p="atlet">Atlet</button><button data-t="anggota" data-p="pelatih">Pelatih</button><button data-t="rekapan">Laporan</button><button data-t="akun">Pengaturan</button></nav><button id="keluar" onclick="logoutAdmin()">Keluar</button></aside>
+<div id="dash" hidden><aside><div class="merek"><img src="logo.png" alt="Abdi Club Atletik"></div><nav><button data-t="hari" class="aktif">Dashboard</button><button data-t="anggota" data-p="atlet">Atlet</button><button data-t="anggota" data-p="pelatih">Pelatih</button><button data-t="rekapan" data-p="atlet">Laporan Atlet</button><button data-t="rekapan" data-p="pelatih">Laporan Pelatih</button><button data-t="akun">Pengaturan</button></nav><button id="keluar" onclick="location.reload()">Keluar</button></aside>
 <div class="konten">
 <section data-s="hari"><div class="banner"><button id="segar">Perbarui</button><div id="sapa"></div><b id="tgl"></b><div class="waktu" id="jam"></div><b id="jadwal"></b></div>
 <div class="grid" id="angka"></div>
 <div class="card"><h2 id="status"></h2><p>Buka sesi supaya atlet dan pelatih bisa absen. Tutup saat latihan selesai.</p><div class="grid"><button id="mulai">Mulai sesi</button><button id="akhiri" class="merah">Akhiri sesi</button></div></div>
-<div class="card"><h2>Absen terbaru</h2><div class="scroll"><table id="tBaru"></table></div></div></section>
-<section data-s="rekapan" hidden><div class="card"><div class="grid"><input type="date" id="dari" aria-label="Dari tanggal"><input type="date" id="sampai" aria-label="Sampai tanggal"><select id="fPeran"><option value="">Semua peran</option><option>atlet</option><option>pelatih</option></select><input id="cari" placeholder="Cari nama"><button id="unduh">Download Excel</button></div></div>
+<div class="card"><h2>Kehadiran atlet terbaru</h2><div class="scroll"><table id="tBaruA"></table></div></div>
+<div class="card"><h2>Kehadiran pelatih terbaru</h2><div class="scroll"><table id="tBaruP"></table></div></div></section>
+<section data-s="rekapan" hidden><div class="card"><div class="grid"><input type="date" id="dari" aria-label="Dari tanggal"><input type="date" id="sampai" aria-label="Sampai tanggal"><select id="fPeran" hidden><option>atlet</option><option>pelatih</option></select><input id="cari" placeholder="Cari nama"><button id="unduh">Download Excel Atlet</button></div></div>
  <div class="card"><h2>Rekap per orang</h2><div class="scroll"><table id="tRekap"></table></div></div>
  <div class="card"><h2>Rincian kehadiran</h2><div class="scroll"><table id="tDetail"></table></div></div>
 </section>
@@ -18,21 +19,11 @@
 <section data-s="akun" hidden><div class="card stack"><h2>Ganti password</h2><input type="password" id="lamaP" placeholder="Password lama"><input type="password" id="baruP" placeholder="Password baru (min. 8 karakter)"><input type="password" id="ulangP" placeholder="Ulangi password baru"><button id="ganti">Simpan password baru</button></div></section>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="config.js"></script><script src="app.js?v=12"></script>
+<script src="config.js"></script><script src="app.js?v=16"></script>
 <script>
 let auth, data, detail = [], rekap = [];
-const KUNCI_SESI = 'absenAdminAuth';
-const simpanAuth = () => { try { if (auth) sessionStorage.setItem(KUNCI_SESI, JSON.stringify(auth)); } catch {} };
-const authAda = () => {
-  try {
-    const s = sessionStorage.getItem(KUNCI_SESI);
-    if (!s) return false;
-    auth = JSON.parse(s);
-    return !!(auth && auth.user && auth.pass);
-  } catch { try { sessionStorage.removeItem(KUNCI_SESI); } catch {} return false; }
-};
-function logoutAdmin() { try { sessionStorage.removeItem(KUNCI_SESI); } catch {} location.reload(); }
-const H1 = ['Tanggal','Jam','Nama','Peran','Pelatih','Status'], H2 = ['Nama','Peran','Hadir','Alfa','Persentase'];
+const H1 = ['Tanggal','Jam','Nama','Status'], H2 = ['Nama','Hadir','Alfa','Persentase'];
+const baris = r => [r[0], r[1], r[2], r[5]];
 
 async function muat() {
   data = await api('rekap', auth);
@@ -42,21 +33,24 @@ async function muat() {
 }
 function tampil() {
   const a = $('dari').value, b = $('sampai').value, p = $('fPeran').value, q = $('cari').value.toLowerCase();
-  detail = data.rows.filter(r => (!a || r[0] >= a) && (!b || r[0] <= b) && (!p || r[3] === p) && r[2].toLowerCase().includes(q));
+  const cocok = data.rows.filter(r => (!a || r[0] >= a) && (!b || r[0] <= b) && r[3] === p && r[2].toLowerCase().includes(q));
   const m = {};
-  detail.forEach(r => { const x = m[r[6]] ||= [r[2], r[3], 0, 0]; x[r[5] === 'HADIR' ? 2 : 3]++; });
-  rekap = Object.values(m).map(x => [...x, Math.round(x[2] / (x[2] + x[3]) * 100) + '%']).sort((x, y) => x[0].localeCompare(y[0]));
+  cocok.forEach(r => { const x = m[r[6]] ||= [r[2], 0, 0]; x[r[5] === 'HADIR' ? 1 : 2]++; });
+  rekap = Object.values(m).map(x => [...x, Math.round(x[1] / (x[1] + x[2]) * 100) + '%']).sort((x, y) => x[0].localeCompare(y[0]));
+  detail = cocok.map(baris);
   const tabel = (h, rows) => '<tr>' + h.map(c => `<th>${c}</th>`).join('') + '</tr>' + (rows.map(r => '<tr>' + h.map((_, i) => `<td class="${r[i] === 'ALFA' ? 'ALFA' : ''}">${esc(r[i])}</td>`).join('') + '</tr>').join('') || `<tr><td colspan="${h.length}">Belum ada data</td></tr>`);
   $('tRekap').innerHTML = tabel(H2, rekap); $('tDetail').innerHTML = tabel(H1, detail);
-  $('tBaru').innerHTML = tabel(H1, data.rows.slice(0, 8));
+  const terbaru = x => data.rows.filter(r => r[3] === x).slice(0, 8).map(baris);
+  $('tBaruA').innerHTML = tabel(H1, terbaru('atlet')); $('tBaruP').innerHTML = tabel(H1, terbaru('pelatih'));
   $('tAnggota').innerHTML = '<tr><th>Nama</th><th>Peran</th><th>Wajah terdaftar</th><th>Status</th><th></th></tr>' + data.anggota.filter(x => x.nama.toLowerCase().includes($('qa').value.toLowerCase()) && (!$('qp').value || x.peran === $('qp').value) && (!$('qs').value || (x.aktif ? 'Aktif' : 'Nonaktif') === $('qs').value)).map(x => `<tr><td>${esc(x.nama)}</td><td>${esc(x.peran)}</td><td>${esc(x.tgl || 'Belum')}</td><td>${x.aktif ? 'Aktif' : 'Nonaktif'}</td><td><div class="aksi"><button data-aksi="status" data-id="${esc(x.id)}">${x.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button><button class="merah" data-aksi="hapus" data-id="${esc(x.id)}" data-nama="${esc(x.nama)}">Hapus</button></div></td></tr>`).join('');
-  const n = s => detail.filter(r => r[5] === s).length;
-  $('angka').innerHTML = [['Atlet terdaftar', data.atlet], ['Pelatih terdaftar', data.pelatih], ['Hadir', n('HADIR')], ['Alfa', n('ALFA')]].map(([l, v]) => `<div class="card"><div class="angka">${v}</div>${l}</div>`).join('');
+  const hari = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+  const n = (x, s) => data.rows.filter(r => r[0] === hari && r[3] === x && r[5] === s).length;
+  $('angka').innerHTML = [['Atlet terdaftar', data.atlet], ['Atlet hadir hari ini', n('atlet', 'HADIR')], ['Atlet alfa hari ini', n('atlet', 'ALFA')], ['Pelatih terdaftar', data.pelatih], ['Pelatih hadir hari ini', n('pelatih', 'HADIR')]].map(([l, v]) => `<div class="card"><div class="angka">${v}</div>${l}</div>`).join('');
 }
 async function jalankan(fn) { try { await fn(); } catch (e) { alert(e.message); } }
 $('masuk').onclick = async () => {
   auth = { user: $('user').value, pass: $('pass').value }; $('err').textContent = 'Memuat…';
-  try { await muat(); simpanAuth(); $('login').hidden = true; $('dash').hidden = false; $('keluar').hidden = false; } catch (e) { $('err').textContent = e.message; }
+  try { await muat(); $('login').hidden = true; $('dash').hidden = false; $('keluar').hidden = false; } catch (e) { $('err').textContent = e.message; }
 };
 $('mulai').onclick = () => jalankan(async () => { $('mulai').disabled = true; await api('mulai', auth); await muat(); });
 $('akhiri').onclick = () => confirm('Akhiri sesi? Atlet yang belum absen akan tercatat ALFA.') && jalankan(async () => { $('akhiri').disabled = true; await api('akhiri', auth); await muat(); });
@@ -65,7 +59,7 @@ document.querySelector('nav').onclick = e => {
   const d = e.target.dataset; if (!d.t) return;
   document.querySelectorAll('[data-s]').forEach(x => x.hidden = x.dataset.s !== d.t);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('aktif', b === e.target));
-  if (d.p) { $('qp').value = d.p; data && tampil(); }
+  if (d.p) { $('qp').value = $('fPeran').value = d.p; $('unduh').textContent = 'Download Excel ' + (d.p === 'atlet' ? 'Atlet' : 'Pelatih'); data && tampil(); }
 };
 $('segar').onclick = () => jalankan(muat);
 $('pass').onkeydown = e => { if (e.key === 'Enter') $('masuk').click(); };
@@ -79,7 +73,7 @@ $('unduh').onclick = () => jalankan(async () => {
   const periode = `Periode: ${$('dari').value || 'awal'} s/d ${$('sampai').value || 'sekarang'}`;
   for (const [nama, head, rows] of [['Rekap', H2, rekap], ['Rincian', H1, detail]]) {
     const ws = wb.addWorksheet(nama, { views: [{ state: 'frozen', ySplit: 4 }], pageSetup: { paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-    ws.addRow(['LAPORAN ABSENSI ABDI ACADEMY']).font = { bold: true, size: 16 };
+    ws.addRow(['LAPORAN ABSENSI ' + $('fPeran').value.toUpperCase() + ' - ABDI CLUB ATLETIK']).font = { bold: true, size: 16 };
     ws.addRow([periode]); ws.addRow([]);
     ws.addRow(['No', ...head]);
     rows.forEach((r, i) => ws.addRow([i + 1, ...head.map((_, k) => r[k])]));
@@ -88,17 +82,17 @@ $('unduh').onclick = () => jalankan(async () => {
       if (n === 4) { c.font = { bold: true, color: { argb: 'FF111111' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFC800' } }; }
       else if (c.value === 'ALFA') c.font = { bold: true, color: { argb: 'FFB5432F' } };
     }));
-    ws.columns.forEach((c, i) => c.width = i === 0 ? 6 : head[i - 1] === 'Nama' || head[i - 1] === 'Pelatih' ? 32 : 14);
+    ws.columns.forEach((c, i) => c.width = i === 0 ? 6 : head[i - 1] === 'Nama' ? 32 : 14);
     [1, 2].forEach(n => ws.mergeCells(n, 1, n, head.length + 1));
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
-  a.download = 'Laporan-Absensi.xlsx'; a.click();
+  a.download = `Laporan-Absensi-${$('fPeran').value === 'atlet' ? 'Atlet' : 'Pelatih'}.xlsx`; a.click();
 });
 $('ganti').onclick = () => jalankan(async () => {
   if ($('lamaP').value !== auth.pass) throw Error('Password lama salah');
   if ($('baruP').value !== $('ulangP').value) throw Error('Ulangi password tidak sama');
-  await api('sandi', { ...auth, baru: $('baruP').value }); auth.pass = $('baruP').value; simpanAuth();
+  await api('sandi', { ...auth, baru: $('baruP').value }); auth.pass = $('baruP').value;
   ['lamaP','baruP','ulangP'].forEach(i => $(i).value = ''); alert('Password berhasil diganti');
 });
 ['qa','qp','qs'].forEach(i => $(i).oninput = () => data && tampil());
@@ -112,9 +106,4 @@ function waktu() {
 }
 waktu(); setInterval(waktu, 1000);
 setInterval(() => auth && !$('dash').hidden && muat().catch(() => {}), 15000);
-if (authAda()) {
-  $('err').textContent = 'Memuat…';
-  muat().then(() => { $('login').hidden = true; $('dash').hidden = false; $('keluar').hidden = false; })
-    .catch(e => { $('login').hidden = false; $('dash').hidden = true; $('err').textContent = e.message; });
-}
 </script></body></html>
