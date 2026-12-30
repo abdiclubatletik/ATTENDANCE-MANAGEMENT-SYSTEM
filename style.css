@@ -3,8 +3,8 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:#000;color:#fff;font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
 h1,h2,label,.angka{color:var(--k)}h2{margin:0 0 10px;font-size:1.1rem}
-/* logo tanpa latar; garis terang tipis agar tulisan gelap pada logo tetap terbaca */
-header img,.merek img,.logo{object-fit:contain;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff8)}
+/* logo tanpa latar dan tanpa efek */
+header img,.merek img,.logo{object-fit:contain}
 header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px clamp(12px,3vw,28px);border-bottom:3px solid var(--k)}
 header h1{flex:1;margin:0;font-size:clamp(1rem,2.5vw,1.4rem)}header img{width:84px;height:84px}
 .ikon{color:var(--k);text-decoration:none;font-weight:600}
@@ -44,3 +44,13 @@ section{display:grid;gap:14px;min-width:0}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:var(--k);color:#000}
 td button{padding:5px 12px}.ALFA{color:#ff6b5e;font-weight:600}
 @media(max-width:800px){.split,#dash{grid-template-columns:minmax(0,1fr)}.hero{border-right:0;justify-content:start}aside{position:static;height:auto;border-right:0;border-bottom:3px solid var(--k);min-width:0}nav{flex-direction:row;overflow:auto}nav button{width:auto;white-space:nowrap}}
+
+.split{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.hero{background:var(--k);color:#000;justify-content:center;border:0}.hero h1{color:#000;max-width:13ch;font-size:clamp(1.7rem,3vw,2.8rem)}
+.merek img{width:170px;height:170px}aside .merek{justify-content:center}aside .merek img{width:110px;height:110px}
+.besar{background:var(--k);border:4px solid #000;box-shadow:0 0 0 2px var(--k);color:#000}.besar:hover{background:#ffd640}
+.besar small{color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.admin{display:flex;align-items:center;gap:8px;line-height:1;text-decoration:none;font-weight:800}.admin svg{width:40px;height:40px}
+.sandi{position:relative}.sandi input{padding-right:52px}
+.sandi .mata{position:absolute;right:6px;top:50%;translate:0 -50%;width:40px;padding:6px;background:none;color:var(--k);line-height:0}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.hero{align-items:center;text-align:center}.hero .merek img{width:130px;height:130px}}
