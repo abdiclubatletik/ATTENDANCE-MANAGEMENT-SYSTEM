@@ -14,3 +14,12 @@ async function deteksi() {
 function isiPelatih(list, label) {
   $('pelatih').innerHTML = `<option value="">${label}</option>` + list.map(c => `<option value="${esc(c.id)}">${esc(c.nama)}</option>`).join('');
 }
+// Pesan error yang jelas jika server tidak membalas data
+async function api(action, data = {}) {
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) throw Error('URL di config.js belum benar (harus berakhiran /exec)');
+  let j;
+  try { j = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...data }) })).json(); }
+  catch { throw Error('Server tidak bisa dihubungi. Cek internet, URL, dan akses deployment (Anyone).'); }
+  if (j.error) throw Error(j.error);
+  return j;
+}

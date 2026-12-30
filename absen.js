@@ -1,11 +1,15 @@
 let desc, orang;
-nyala().then(() => $('foto').disabled = false).catch(e => pesan(e.message));
+nyala().then(() => { $('foto').disabled = false; $('foto').click(); }).catch(e => pesan('Kamera gagal dibuka: ' + e.message));
 $('foto').onclick = async () => {
   $('foto').disabled = true; $('hadir').hidden = $('pelatih').hidden = $('reg').hidden = true; $('pesan').className = '';
   try {
-    desc = await deteksi(); pesan('Mencocokkan wajah…');
+    for (let n = 1; ; n++) {
+      await new Promise(r => setTimeout(r, 900));
+      try { desc = await deteksi(); break; } catch (e) { if (n >= 10) throw e; pesan(e.message); }
+    }
+    pesan('Mencocokkan wajah…');
     orang = await api('kenali', { peran, desc });
-    if (!orang.found) { pesan('Wajah belum terdaftar.'); $('reg').hidden = false; }
+    if (!orang.found) { pesan('Wajah belum terdaftar.'); $('reg').hidden = false; $('belum').showModal(); }
     else {
       pesan(`Selamat datang (${orang.nama})`); $('pesan').className = 'cek';
       if (!orang.sesi) pesan(`${orang.nama}, sesi belum dimulai.`);
