@@ -54,3 +54,12 @@ td button{padding:5px 12px}.ALFA{color:#ff6b5e;font-weight:600}
 .sandi{position:relative}.sandi input{padding-right:52px}
 .sandi .mata{position:absolute;right:6px;top:50%;translate:0 -50%;width:40px;padding:6px;background:none;color:var(--k);line-height:0}
 @media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}.hero{align-items:center;text-align:center}.hero .merek img{width:130px;height:130px}}
+
+/* Halaman atlet, pelatih, registrasi */
+.hal ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:12px;font-weight:600}
+.hal li{counter-increment:n;display:flex;gap:12px;align-items:center}
+.hal li::before{content:counter(n);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#000;color:var(--k)}
+.hal .isi{grid-template-columns:minmax(0,1fr)}.hal .kamera{max-width:400px}
+.hal .isi p.cek{color:#4ade80}.hal #pesan{font-size:1.05rem;color:#fff}.hal #pesan.cek{color:#4ade80}
+.hal button,.hal .tombol{padding:14px;font-size:1.05rem}
+@media(max-width:800px){.split.hal{align-content:start}.hal .hero{flex-direction:row;justify-content:center;align-items:center;gap:14px;padding:12px}.hal .merek img{width:72px;height:72px}.hal .hero h1{margin:0;font-size:1.5rem}.hal ol{display:none}.hal .isi{padding:16px 0}}
