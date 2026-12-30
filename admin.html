@@ -4,7 +4,7 @@
 <div class="isi"><h2>Masuk ke dashboard admin</h2><p>Gunakan username dan password admin.</p>
 <label for="user">Username</label><input id="user"><label for="pass">Password</label><input id="pass" type="password">
 <button id="masuk">Masuk</button><p id="err" role="alert"></p></div></div>
-<div id="dash" hidden><aside><div class="merek"><img src="logo.png" alt="Abdi Club Atletik"></div><nav><button data-t="hari" class="aktif">Dashboard</button><button data-t="anggota" data-p="atlet">Atlet</button><button data-t="anggota" data-p="pelatih">Pelatih</button><button data-t="rekapan">Laporan</button><button data-t="akun">Pengaturan</button></nav><button id="keluar" onclick="location.reload()">Keluar</button></aside>
+<div id="dash" hidden><aside><div class="merek"><img src="logo.png" alt="Abdi Club Atletik"></div><nav><button data-t="hari" class="aktif">Dashboard</button><button data-t="anggota" data-p="atlet">Atlet</button><button data-t="anggota" data-p="pelatih">Pelatih</button><button data-t="rekapan">Laporan</button><button data-t="akun">Pengaturan</button></nav><button id="keluar" onclick="logoutAdmin()">Keluar</button></aside>
 <div class="konten">
 <section data-s="hari"><div class="banner"><button id="segar">Perbarui</button><div id="sapa"></div><b id="tgl"></b><div class="waktu" id="jam"></div><b id="jadwal"></b></div>
 <div class="grid" id="angka"></div>
@@ -21,6 +21,17 @@
 <script src="config.js"></script><script src="app.js?v=12"></script>
 <script>
 let auth, data, detail = [], rekap = [];
+const KUNCI_SESI = 'absenAdminAuth';
+const simpanAuth = () => { try { if (auth) sessionStorage.setItem(KUNCI_SESI, JSON.stringify(auth)); } catch {} };
+const authAda = () => {
+  try {
+    const s = sessionStorage.getItem(KUNCI_SESI);
+    if (!s) return false;
+    auth = JSON.parse(s);
+    return !!(auth && auth.user && auth.pass);
+  } catch { try { sessionStorage.removeItem(KUNCI_SESI); } catch {} return false; }
+};
+function logoutAdmin() { try { sessionStorage.removeItem(KUNCI_SESI); } catch {} location.reload(); }
 const H1 = ['Tanggal','Jam','Nama','Peran','Pelatih','Status'], H2 = ['Nama','Peran','Hadir','Alfa','Persentase'];
 
 async function muat() {
@@ -45,7 +56,7 @@ function tampil() {
 async function jalankan(fn) { try { await fn(); } catch (e) { alert(e.message); } }
 $('masuk').onclick = async () => {
   auth = { user: $('user').value, pass: $('pass').value }; $('err').textContent = 'Memuat…';
-  try { await muat(); $('login').hidden = true; $('dash').hidden = false; $('keluar').hidden = false; } catch (e) { $('err').textContent = e.message; }
+  try { await muat(); simpanAuth(); $('login').hidden = true; $('dash').hidden = false; $('keluar').hidden = false; } catch (e) { $('err').textContent = e.message; }
 };
 $('mulai').onclick = () => jalankan(async () => { $('mulai').disabled = true; await api('mulai', auth); await muat(); });
 $('akhiri').onclick = () => confirm('Akhiri sesi? Atlet yang belum absen akan tercatat ALFA.') && jalankan(async () => { $('akhiri').disabled = true; await api('akhiri', auth); await muat(); });
@@ -87,7 +98,7 @@ $('unduh').onclick = () => jalankan(async () => {
 $('ganti').onclick = () => jalankan(async () => {
   if ($('lamaP').value !== auth.pass) throw Error('Password lama salah');
   if ($('baruP').value !== $('ulangP').value) throw Error('Ulangi password tidak sama');
-  await api('sandi', { ...auth, baru: $('baruP').value }); auth.pass = $('baruP').value;
+  await api('sandi', { ...auth, baru: $('baruP').value }); auth.pass = $('baruP').value; simpanAuth();
   ['lamaP','baruP','ulangP'].forEach(i => $(i).value = ''); alert('Password berhasil diganti');
 });
 ['qa','qp','qs'].forEach(i => $(i).oninput = () => data && tampil());
@@ -101,4 +112,9 @@ function waktu() {
 }
 waktu(); setInterval(waktu, 1000);
 setInterval(() => auth && !$('dash').hidden && muat().catch(() => {}), 15000);
+if (authAda()) {
+  $('err').textContent = 'Memuat…';
+  muat().then(() => { $('login').hidden = true; $('dash').hidden = false; $('keluar').hidden = false; })
+    .catch(e => { $('login').hidden = false; $('dash').hidden = true; $('err').textContent = e.message; });
+}
 </script></body></html>

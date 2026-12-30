@@ -12,11 +12,14 @@ $('foto').onclick = async () => {
     if (!orang.found) { pesan('Wajah belum terdaftar.'); $('reg').hidden = false; $('belum').showModal(); }
     else {
       pesan(`Selamat datang (${orang.nama})`); $('pesan').className = 'cek';
-      if (!orang.sesi) pesan(`${orang.nama}, sesi belum dimulai.`);
-      else if (orang.sudah) pesan(`${orang.nama}, kehadiran sudah tercatat.`);
+      if (orang.sudah) pesan(`${orang.nama}, kehadiran hari ini sudah tercatat.`);
       else {
-        if (peran === 'atlet') { isiPelatih(orang.pelatih, 'Pilih nama pelatih'); $('pelatih').value = orang.pelatihId; $('pelatih').hidden = false; }
-        $('hadir').hidden = false;
+        if (peran === 'atlet') {
+          isiPelatih(orang.pelatih, 'Pilih nama pelatih'); $('pelatih').hidden = false;
+          if (orang.pelatih.some(c => c.id === orang.pelatihId)) $('pelatih').value = orang.pelatihId;
+        }
+        if (orang.sesi) $('hadir').hidden = false;
+        else pesan(`Halo ${orang.nama}, sesi belum dimulai. Minta admin menekan Mulai sesi.`);
       }
     }
   } catch (e) { pesan(e.message); }
